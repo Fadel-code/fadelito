@@ -92,7 +92,6 @@ export default function ContaMfa() {
           <p className="text-sm text-muted-foreground">
             Escaneie o QR code com seu app autenticador e digite o código gerado.
           </p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={enrolling.qrCode} alt="QR code MFA" className="w-40 h-40" />
           <code className="block break-all text-xs text-muted-foreground">{enrolling.secret}</code>
           <Input

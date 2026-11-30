@@ -84,7 +84,7 @@ node supabase/seed-users.js
 Isso cria:
 - 1 usuário marketing: `marketing@fadelito.com.br`
 - 35 usuários de unidade: `<nome-unidade>@fadelito.com.br`
-- Senha padrão de todos: `Fadelito2026!`
+- Senha dos usuários criados pelos scripts: variável `SEED_PASSWORD`
 
 > **Importante:** Oriente os usuários a alterarem a senha no primeiro acesso.
 

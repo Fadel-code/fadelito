@@ -10,6 +10,7 @@
 
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://lizmyltmzlvoaaozbqpi.supabase.co";
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!process.env.SEED_PASSWORD) { console.error("Defina SEED_PASSWORD"); process.exit(1); }
 
 if (!SERVICE_ROLE_KEY) {
   console.error("Defina SUPABASE_SERVICE_ROLE_KEY");
@@ -49,7 +50,7 @@ async function run() {
     headers,
     body: JSON.stringify({
       email: "supervisao@fadelito.com.br",
-      password: "Fadelito2026@",
+      password: process.env.SEED_PASSWORD,
       email_confirm: true,
       user_metadata: { role: "supervisao" },
     }),
@@ -82,7 +83,6 @@ async function run() {
 
   console.log("\n✨ Pronto!");
   console.log("   Email: supervisao@fadelito.com.br");
-  console.log("   Senha: Fadelito2026@");
   console.log("   Role:  supervisao (visualização geral, sem edição)");
 }
 

@@ -26,7 +26,8 @@ const UNIDADES = [
   "Vila Gumercindo", "Vila Leopoldina", "Vila Madalena", "Vila Mariana", "Vila Sônia",
 ];
 
-const SENHA_PADRAO = "Fadelito2026!";
+const SENHA_PADRAO = process.env.SEED_PASSWORD;
+if (!SENHA_PADRAO) { console.error("Defina SEED_PASSWORD"); process.exit(1); }
 
 async function adminPost(path, body) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/${path}`, {

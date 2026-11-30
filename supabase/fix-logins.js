@@ -16,7 +16,8 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   process.exit(1);
 }
 
-const SENHA_PADRAO = "Fadelito2026!";
+const SENHA_PADRAO = process.env.SEED_PASSWORD;
+if (!SENHA_PADRAO) { console.error("Defina SEED_PASSWORD"); process.exit(1); }
 
 // Unidades com problema de login
 const UNIDADES_PROBLEMA = [

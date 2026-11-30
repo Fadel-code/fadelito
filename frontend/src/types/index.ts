@@ -1,4 +1,4 @@
-export type Role = "unidade" | "marketing" | "supervisao";
+type Role = "unidade" | "marketing" | "supervisao";
 
 export interface Profile {
   id: string;
@@ -28,22 +28,6 @@ export const TURMAS: Turma[] = [
   "Pré",
 ];
 
-export interface Registro {
-  id: string;
-  unidade_id: string;
-  data: string; // YYYY-MM-DD
-  turma: Turma;
-  visitas: number;
-  visitas_curso_ferias: number;
-  matriculas: number;
-  matriculas_curso_ferias: number;
-  desligamentos: number;
-  transferencias: number;
-  religamentos: number;
-  created_at: string;
-  updated_at: string;
-}
-
 export interface RegistroInput {
   turma: Turma;
   visitas: number;
@@ -55,24 +39,11 @@ export interface RegistroInput {
   religamentos: number;
 }
 
-export interface RegistroCalculado extends RegistroInput {
+interface RegistroCalculado extends RegistroInput {
   visitas_totais: number;
   matriculas_totais: number;
   aproveitamento: string;
   saldo: number;
-}
-
-export interface AuditLog {
-  id: string;
-  usuario_id: string;
-  unidade_nome: string;
-  acao: "INSERT" | "UPDATE" | "DELETE";
-  data_registro: string;
-  turma: string;
-  campo_alterado: string;
-  valor_anterior: string | null;
-  valor_novo: string;
-  alterado_em: string;
 }
 
 /** Movimento de uma turma num recorte (uma unidade, ou a rede toda). */
@@ -265,7 +236,7 @@ export interface EventoLead {
 // Rematrícula 2026 — acompanhamento por unidade
 // ============================================================
 
-export type RematriculaStatus = "pendente" | "negociando" | "rematriculado" | "nao_rematriculado";
+type RematriculaStatus = "pendente" | "negociando" | "rematriculado" | "nao_rematriculado";
 
 export const REMATRICULA_META = 0.9; // meta de 90% de rematriculados
 // Unidades que não entram no cálculo da meta geral da rede (seguem no ranking).
@@ -294,7 +265,7 @@ export interface RematriculaAluno {
   profiles?: { unidade_nome: string | null };
 }
 
-export interface RematriculaKpis {
+interface RematriculaKpis {
   total: number;
   rematriculados: number;
   naoRematriculados: number;
@@ -335,11 +306,6 @@ export function calcularKpisRematricula(
 // Rematrícula 2027 — Aceites (contagem manual por dia e por turma,
 // mesmo padrão do preenchimento diário de visitas em `registros`)
 // ============================================================
-
-export interface RematriculaAceiteInput {
-  turma: Turma;
-  quantidade: number;
-}
 
 // ============================================================
 // Assistente Fadelito — biblioteca de protocolos
