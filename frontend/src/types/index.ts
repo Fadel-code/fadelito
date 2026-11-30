@@ -221,6 +221,7 @@ export interface EventoLead {
   id: string;
   unidade_id: string;
   crm_lead_id: number;
+  email?: string | null;
   nome: string | null;
   telefone: string | null;
   turma: string | null;

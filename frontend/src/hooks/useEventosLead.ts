@@ -17,7 +17,8 @@ type EventoSync = Pick<EventoLead, "id" | "crm_lead_id" | "tipo" | "observacao">
  *  synced_at fica nulo e a próxima carga da tela tenta de novo. */
 async function sincronizarCrm(ev: EventoSync, unidadeNome: string): Promise<string | null> {
   try {
-    await enviarDesfecho(ev.crm_lead_id, ev.tipo, ev.observacao, unidadeNome);
+    // crm_lead_id negativo = matrícula adicionada manualmente, não existe no CRM
+    if (ev.crm_lead_id > 0) await enviarDesfecho(ev.crm_lead_id, ev.tipo, ev.observacao, unidadeNome);
     const agora = new Date().toISOString();
     const { error } = await supabase.from("eventos_lead").update({ synced_at: agora }).eq("id", ev.id);
     if (error) throw error;
@@ -32,7 +33,7 @@ async function sincronizarCrm(ev: EventoSync, unidadeNome: string): Promise<stri
  *  "removido" nunca foi enviado ao CRM (lead de outra unidade): reverter ali
  *  desfaria o desfecho que a unidade certa registrou. */
 export async function apagarEventoLead(evento: Pick<EventoLead, "id" | "crm_lead_id" | "tipo">) {
-  if (evento.tipo !== "removido") {
+  if (evento.tipo !== "removido" && evento.crm_lead_id > 0) {
     // CRM: best-effort — falha não impede a limpeza local
     try {
       await reverterDesfecho(evento.crm_lead_id);
@@ -94,7 +95,7 @@ export function useEventosLead({ unidadeId, unidadeNome }: UseEventosLeadOptions
   }, [unidadeId, unidadeNome]);
 
   const registrarDesfecho = useCallback(
-    async (lead: LeadCRM, tipo: DesfechoTipo, observacao: string): Promise<boolean> => {
+    async (lead: LeadCRM, tipo: DesfechoTipo, observacao: string, email?: string): Promise<boolean> => {
       setSalvando(lead.id);
       try {
         // Local primeiro: se o CRM avançasse o stage e a gravação local falhasse, o lead
@@ -111,6 +112,7 @@ export function useEventosLead({ unidadeId, unidadeNome }: UseEventosLeadOptions
               tipo,
               observacao: observacao.trim() || null,
               synced_at: null,
+              ...(email && { email }), // só matrícula manual; leads do CRM têm e-mail pela agenda
             },
             { onConflict: "unidade_id,crm_lead_id" }
           )

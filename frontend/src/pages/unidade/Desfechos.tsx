@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useId } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { RefreshCw, Phone, Baby, CalendarCheck, AlertTriangle, Pencil, Trash2, X, Check, Wallet, MapPin, Scale, Clock } from "lucide-react";
+import { RefreshCw, Phone, Baby, CalendarCheck, AlertTriangle, Pencil, Trash2, X, Check, Plus, Mail, GraduationCap, Wallet, MapPin, Scale, Clock } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useAuth } from "../../App";
 import { useEventosLead } from "../../hooks/useEventosLead";
@@ -223,6 +223,17 @@ export default function Desfechos() {
   // Modal "remover lead" (motivo é só desta ação, independente da observação do desfecho)
   const [modalRemover, setModalRemover] = useState<{ lead: LeadCRM; motivo: string } | null>(null);
 
+  // Matrícula que não veio de nenhum sistema
+  const [modalManual, setModalManual] = useState<{ nome: string; telefone: string; email: string; observacao: string } | null>(null);
+
+  async function handleMatriculaManual() {
+    if (!modalManual?.nome.trim()) return;
+    // ponytail: id negativo (timestamp em segundos) evita coluna nova; cabe em integer até 2038
+    const lead = { id: -Math.floor(Date.now() / 1000), name: modalManual.nome.trim(), phone: modalManual.telefone.trim() } as LeadCRM;
+    const obs = modalManual.observacao.trim() || "Matrícula adicionada manualmente";
+    if (await registrarDesfecho(lead, "matricula", obs, modalManual.email.trim() || undefined)) { setModalManual(null); await recarregar(); }
+  }
+
   const recarregar = useCallback(async () => {
     const { leads, eventos } = await carregar();
     setLeads(leads);
@@ -371,6 +382,10 @@ export default function Desfechos() {
                 ))}
               </select>
             </label>
+            <Button onClick={() => setModalManual({ nome: "", telefone: "", email: "", observacao: "" })}>
+              <Plus className="h-4 w-4" />
+              Adicionar matrícula
+            </Button>
             <Button variant="outline" onClick={recarregar} disabled={loading}>
               <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
               Atualizar
@@ -589,6 +604,99 @@ export default function Desfechos() {
         </DialogContent>
       </Dialog>
 
+      {/* ── Modal: matrícula manual ── */}
+      <Dialog open={!!modalManual} onOpenChange={(open) => { if (!open) setModalManual(null); }}>
+        <DialogContent className="max-w-md overflow-hidden p-0">
+          <form onSubmit={(e) => { e.preventDefault(); handleMatriculaManual(); }}>
+            <div className="flex items-start gap-4 border-b border-gray-100 px-6 pb-5 pt-6 pr-12">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-green-100 text-green-700">
+                <GraduationCap className="h-5 w-5" aria-hidden />
+              </span>
+              <DialogHeader className="gap-1 p-0 text-left">
+                <DialogTitle className="text-lg font-bold text-gray-900">Adicionar matrícula</DialogTitle>
+                <DialogDescription className="text-sm leading-relaxed text-gray-600">
+                  Para quem matriculou sem passar pelo CRM. Fica registrada na unidade e não é enviada ao CRM.
+                </DialogDescription>
+              </DialogHeader>
+            </div>
+
+            <div className="space-y-4 px-6 py-5">
+              <div className="space-y-1.5">
+                <label htmlFor="mm-nome" className="text-sm font-medium text-gray-800">
+                  Nome do responsável <span className="text-red-600" aria-hidden>*</span>
+                </label>
+                <input
+                  id="mm-nome"
+                  autoFocus
+                  required
+                  autoComplete="off"
+                  placeholder="Ex: Mariana Souza"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 caret-primary-500 transition-colors hover:border-gray-400 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-100"
+                  value={modalManual?.nome ?? ""}
+                  onChange={(e) => setModalManual((p) => (p ? { ...p, nome: e.target.value } : p))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="mm-tel" className="flex items-baseline justify-between text-sm font-medium text-gray-800">
+                  Telefone <span className="text-xs font-normal text-gray-500">opcional</span>
+                </label>
+                <div className="relative">
+                  <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden />
+                  <input
+                    id="mm-tel"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="off"
+                    placeholder="(11) 99999-9999"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 caret-primary-500 transition-colors hover:border-gray-400 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-100 pl-9 tabular-nums"
+                    value={modalManual?.telefone ?? ""}
+                    onChange={(e) => setModalManual((p) => (p ? { ...p, telefone: e.target.value } : p))}
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="mm-email" className="flex items-baseline justify-between text-sm font-medium text-gray-800">
+                  E-mail <span className="text-xs font-normal text-gray-500">opcional</span>
+                </label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden />
+                  <input
+                    id="mm-email"
+                    type="email"
+                    autoComplete="off"
+                    placeholder="nome@email.com"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 caret-primary-500 transition-colors hover:border-gray-400 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-100 pl-9"
+                    value={modalManual?.email ?? ""}
+                    onChange={(e) => setModalManual((p) => (p ? { ...p, email: e.target.value } : p))}
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="mm-obs" className="flex items-baseline justify-between text-sm font-medium text-gray-800">
+                  Observação <span className="text-xs font-normal text-gray-500">opcional</span>
+                </label>
+                <textarea
+                  id="mm-obs"
+                  rows={3}
+                  placeholder="Ex: turma Jardim II, veio por indicação de outra família"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 caret-primary-500 transition-colors hover:border-gray-400 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-100 h-auto resize-none py-2.5 leading-relaxed"
+                  value={modalManual?.observacao ?? ""}
+                  onChange={(e) => setModalManual((p) => (p ? { ...p, observacao: e.target.value } : p))}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse gap-2 border-t border-gray-100 bg-gray-50 px-6 py-4 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => setModalManual(null)}>Cancelar</Button>
+              <Button type="submit" disabled={!modalManual?.nome.trim() || salvando !== null}>
+                <Check className="h-4 w-4" aria-hidden />
+                {salvando !== null ? "Salvando..." : "Registrar matrícula"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       {/* ── Desfechos Realizados ── */}
       {realizados.length > 0 && (
         <div>
@@ -688,7 +796,7 @@ export default function Desfechos() {
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
                             </span>
-                            <LeadDetalhes lead={leadPorId.get(ev.crm_lead_id)} telefone={ev.telefone} email={emails.get(chaveTelefone(leadPorId.get(ev.crm_lead_id)?.phone ?? ev.telefone))} />
+                            <LeadDetalhes lead={leadPorId.get(ev.crm_lead_id)} telefone={ev.telefone} email={ev.email ?? emails.get(chaveTelefone(leadPorId.get(ev.crm_lead_id)?.phone ?? ev.telefone))} />
                           </td>
                           <td className="px-4 py-3">
                             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${DESFECHO_BADGE[ev.tipo]}`}>
